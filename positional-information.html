@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embeddings and Position | Understanding Modern AI</title>
+  <link rel="stylesheet" href="visualizations.css">
+</head>
+<body>
+  <main>
+    <h1>Try it: Change a token's position</h1>
+    <p class="muted">Choose a token and its position. See how adding a learned absolute positional vector changes the model input.</p>
+    <div class="controls" aria-label="Choose token">
+      <span class="small muted">Token</span>
+      <button id="egypt" type="button" aria-pressed="true">␠Egypt · 15212</button>
+      <button id="what" type="button" aria-pressed="false">What · 3923</button>
+    </div>
+    <div class="controls" aria-label="Choose position">
+      <span class="small muted">Position</span>
+      <button id="position5" type="button" aria-pressed="true">5</button>
+      <button id="position12" type="button" aria-pressed="false">12</button>
+    </div>
+    <div class="stack" aria-live="polite">
+      <div class="card">
+        <h2 id="embedding-label">Initial token embedding</h2>
+        <div id="embedding" class="vector"></div>
+      </div>
+      <div class="arrow" aria-hidden="true">+</div>
+      <div class="card">
+        <h2 id="position-label">Position 5 embedding</h2>
+        <div id="position" class="vector"></div>
+      </div>
+      <div class="arrow" aria-hidden="true">=</div>
+      <div class="card">
+        <h2>Resulting input representation</h2>
+        <div id="result" class="vector vector-result"></div>
+        <p id="calculation" class="note mono"></p>
+      </div>
+    </div>
+    <p class="note">These vectors are illustrative values from the article. Changing the position leaves the initial token embedding unchanged. RoPE handles position differently inside attention.</p>
+  </main>
+  <script>
+    const embeddings = {
+      egypt: { name: '␠Egypt', id: 15212, values: [0.20, -0.40, 0.70, 0.10] },
+      what: { name: 'What', id: 3923, values: [-0.80, 0.91, 0.12, -0.45] }
+    };
+    const positions = {
+      5: [0.01, 0.02, -0.01, 0.00],
+      12: [0.03, -0.01, 0.02, 0.01]
+    };
+    const get = id => document.getElementById(id);
+    let selectedToken = 'egypt';
+    let selectedPosition = 5;
+    const format = number => (Math.abs(number) < 1e-9 ? 0 : number).toFixed(2);
+
+    function drawVector(id, values) {
+      const container = get(id);
+      container.replaceChildren();
+      values.forEach((value, index) => {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.textContent = format(value);
+        cell.setAttribute('aria-label', 'Component ' + (index + 1) + ': ' + format(value));
+        container.append(cell);
+      });
+    }
+
+    function render() {
+      const token = embeddings[selectedToken];
+      const positional = positions[selectedPosition];
+      const result = token.values.map((value, i) => value + positional[i]);
+      get('egypt').setAttribute('aria-pressed', String(selectedToken === 'egypt'));
+      get('what').setAttribute('aria-pressed', String(selectedToken === 'what'));
+      get('position5').setAttribute('aria-pressed', String(selectedPosition === 5));
+      get('position12').setAttribute('aria-pressed', String(selectedPosition === 12));
+      get('embedding-label').textContent = 'Initial token embedding (ID ' + token.id + ')';
+      get('position-label').textContent = 'Position ' + selectedPosition + ' embedding';
+      drawVector('embedding', token.values);
+      drawVector('position', positional);
+      drawVector('result', result);
+      get('calculation').textContent = 'First component: ' + format(token.values[0]) + ' + ' + format(positional[0]) + ' = ' + format(result[0]);
+    }
+
+    get('egypt').addEventListener('click', () => { selectedToken = 'egypt'; render(); });
+    get('what').addEventListener('click', () => { selectedToken = 'what'; render(); });
+    get('position5').addEventListener('click', () => { selectedPosition = 5; render(); });
+    get('position12').addEventListener('click', () => { selectedPosition = 12; render(); });
+    render();
+  </script>
+</body>
+</html>

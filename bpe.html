@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BPE | Understanding Modern AI</title>
+  <link rel="stylesheet" href="visualizations.css">
+</head>
+<body>
+  <main>
+    <h1>Try it: Step through BPE merges</h1>
+    <p class="muted">An illustrative sequence of learned merge rules for the word player. Real BPE learns pair frequencies from a training corpus.</p>
+    <div class="card flow" aria-live="polite">
+      <div id="tiles" class="chips" aria-label="Current token pieces"></div>
+      <div id="rule" class="step"></div>
+    </div>
+    <div class="summary">
+      <span id="step-count" class="small muted"></span>
+      <span><output id="count"></output> tokens</span>
+    </div>
+    <progress id="progress" max="4" value="0" aria-label="Merge progress"></progress>
+    <div class="controls">
+      <button type="button" id="previous">Previous</button>
+      <button type="button" id="next">Next merge</button>
+      <button type="button" id="play">Play</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <p class="note">These are invented merge rules from the article. At inference, a BPE tokenizer applies its existing merge rules and vocabulary.</p>
+  </main>
+  <script>
+    const stages = [
+      { tokens: ['p', 'l', 'a', 'y', 'e', 'r'], rule: 'Start with individual pieces.', merged: -1 },
+      { tokens: ['pl', 'a', 'y', 'e', 'r'], rule: 'Merge p + l → pl', merged: 0 },
+      { tokens: ['pl', 'ay', 'e', 'r'], rule: 'Merge a + y → ay', merged: 1 },
+      { tokens: ['play', 'e', 'r'], rule: 'Merge pl + ay → play', merged: 0 },
+      { tokens: ['play', 'er'], rule: 'Merge e + r → er', merged: 1 }
+    ];
+    const get = id => document.getElementById(id);
+    let position = 0;
+    let timer = null;
+
+    function stop() {
+      if (timer !== null) clearInterval(timer);
+      timer = null;
+      get('play').textContent = 'Play';
+    }
+
+    function render() {
+      const stage = stages[position];
+      get('tiles').replaceChildren();
+      stage.tokens.forEach((piece, index) => {
+        const tile = document.createElement('span');
+        tile.className = 'chip mono' + (index === stage.merged ? ' active' : '');
+        tile.textContent = piece;
+        get('tiles').append(tile);
+      });
+      get('rule').textContent = stage.rule;
+      get('step-count').textContent = 'Merge ' + position + ' of ' + (stages.length - 1);
+      get('count').textContent = stage.tokens.length;
+      get('progress').value = position;
+      get('previous').disabled = position === 0;
+      get('next').disabled = position === stages.length - 1;
+      if (position === stages.length - 1) stop();
+    }
+
+    get('previous').addEventListener('click', () => { stop(); position = Math.max(0, position - 1); render(); });
+    get('next').addEventListener('click', () => { stop(); position = Math.min(stages.length - 1, position + 1); render(); });
+    get('reset').addEventListener('click', () => { stop(); position = 0; render(); });
+    get('play').addEventListener('click', () => {
+      if (timer !== null) { stop(); return; }
+      if (position === stages.length - 1) { position = 0; render(); }
+      get('play').textContent = 'Pause';
+      timer = setInterval(() => { position++; render(); }, 1050);
+    });
+    render();
+  </script>
+</body>
+</html>

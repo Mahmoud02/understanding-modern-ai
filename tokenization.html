@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tokenization | Understanding Modern AI</title>
+  <link rel="stylesheet" href="visualizations.css">
+</head>
+<body>
+  <main>
+    <h1>Try it: Inspect the tokens</h1>
+    <p class="muted">Compare the two questions using the cl100k_base encoding. Select an individual token to inspect its ID and bytes.</p>
+    <div class="controls" aria-label="Question language">
+      <button id="english" type="button" aria-pressed="true">English</button>
+      <button id="arabic" type="button" aria-pressed="false">Arabic</button>
+    </div>
+    <div class="card">
+      <div id="question" dir="auto" class="label"></div>
+      <div id="tokens" class="chips" aria-label="Tokens in sequence order"></div>
+      <div class="summary">
+        <span class="small muted">␠ indicates a space</span>
+        <span><output id="count"></output> tokens</span>
+      </div>
+    </div>
+    <div class="arrow" aria-hidden="true">↓</div>
+    <div class="card" aria-live="polite">
+      <h2 id="selected-title">Token details</h2>
+      <div id="selected-piece" class="mono result"></div>
+      <div id="selected-id" class="small"></div>
+      <div id="selected-bytes" class="mono small"></div>
+      <p id="selected-note" class="note"></p>
+    </div>
+    <p class="note">The tokenizer can split a UTF-8 character across multiple tokens. Look at the final two Arabic tokens.</p>
+  </main>
+  <script>
+    // These fixed examples use verified IDs and byte sequences from cl100k_base.
+    const examples = {
+      english: {
+        question: 'What is the capital of Egypt?',
+        tokens: [
+          [3923, 'What', '57 68 61 74'],
+          [374, ' is', '20 69 73'],
+          [279, ' the', '20 74 68 65'],
+          [6864, ' capital', '20 63 61 70 69 74 61 6c'],
+          [315, ' of', '20 6f 66'],
+          [15212, ' Egypt', '20 45 67 79 70 74'],
+          [30, '?', '3f']
+        ]
+      },
+      arabic: {
+        question: 'ما عاصمة مصر؟',
+        tokens: [
+          [10386, 'م', 'd9 85'], [5821, 'ا', 'd8 a7'],
+          [45082, ' ع', '20 d8 b9'], [5821, 'ا', 'd8 a7'],
+          [42693, 'ص', 'd8 b5'], [10386, 'م', 'd9 85'],
+          [26957, 'ة', 'd8 a9'], [24252, ' م', '20 d9 85'],
+          [42693, 'ص', 'd8 b5'], [11318, 'ر', 'd8 b1'],
+          [148, null, 'd8'], [253, null, '9f']
+        ]
+      }
+    };
+
+    const get = id => document.getElementById(id);
+    let currentLanguage = 'english';
+    let selected = 0;
+
+    function formatPiece(token) {
+      return token[1] === null ? '0x' + token[2].toUpperCase() : token[1].replace(/ /g, '␠');
+    }
+
+    function selectToken(index) {
+      selected = index;
+      const tokens = examples[currentLanguage].tokens;
+      const token = tokens[index];
+      get('selected-title').textContent = 'Token ' + (index + 1) + ' of ' + tokens.length;
+      get('selected-piece').textContent = formatPiece(token);
+      get('selected-id').textContent = 'Token ID: ' + token[0];
+      get('selected-bytes').textContent = 'UTF-8 bytes: ' + token[2];
+      get('selected-note').textContent = token[1] === null
+        ? 'A partial UTF-8 character. Tokens 148 and 253 together decode to the Arabic question mark (؟).'
+        : 'This token decodes to a complete UTF-8 string.';
+      Array.from(get('tokens').children).forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(i === selected));
+      });
+    }
+
+    function showLanguage(language) {
+      currentLanguage = language;
+      const example = examples[language];
+      get('english').setAttribute('aria-pressed', String(language === 'english'));
+      get('arabic').setAttribute('aria-pressed', String(language === 'arabic'));
+      get('question').textContent = example.question;
+      get('count').textContent = example.tokens.length;
+      get('tokens').replaceChildren();
+      example.tokens.forEach((token, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        const piece = document.createElement('strong');
+        piece.textContent = formatPiece(token);
+        piece.dir = 'auto';
+        const id = document.createElement('small');
+        id.textContent = token[0];
+        button.append(piece, id);
+        button.setAttribute('aria-label', 'Token ' + (index + 1) + ', ID ' + token[0]);
+        button.addEventListener('click', () => selectToken(index));
+        get('tokens').append(button);
+      });
+      selectToken(0);
+    }
+
+    get('english').addEventListener('click', () => showLanguage('english'));
+    get('arabic').addEventListener('click', () => showLanguage('arabic'));
+    showLanguage('english');
+  </script>
+</body>
+</html>

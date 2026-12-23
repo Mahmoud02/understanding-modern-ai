@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light dark;
+  --panel: #f5f7fa;
+  --surface: #fff;
+  --text: #1f2937;
+  --muted: #526174;
+  --line: #cbd5e1;
+  --accent: #2563eb;
+  --soft: #e6efff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --panel: #151b26;
+    --surface: #202938;
+    --text: #e8edf5;
+    --muted: #a8b4c5;
+    --line: #465368;
+    --accent: #8ab4ff;
+    --soft: #233d65;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; padding: 8px; font: 15px/1.45 system-ui, sans-serif; color: var(--text); }
+main { max-width: 720px; margin: auto; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+h1 { font-size: 18px; margin: 0 0 6px; }
+h2 { font-size: 14px; margin: 0 0 7px; }
+p { margin: 0 0 14px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+button { font: 600 13px system-ui, sans-serif; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+button:hover, button:focus-visible { border-color: var(--accent); }
+button[aria-pressed="true"], .active { border-color: var(--accent); background: var(--soft); color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+.card { padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.mono { font: 600 14px ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.result { color: var(--accent); font-weight: 700; }
+.arrow { text-align: center; color: var(--accent); font-size: 22px; line-height: 25px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; direction: ltr; }
+.chips button, .chip { min-width: 42px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); text-align: center; }
+.chips button[aria-pressed="true"], .chip.active { border-color: var(--accent); background: var(--soft); color: var(--accent); }
+.chip small, .chips button small { display: block; margin-top: 4px; font: 11px ui-monospace, monospace; color: var(--muted); }
+.chip strong, .chips button strong { display: block; }
+.label { margin-bottom: 6px; font-weight: 600; }
+.summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.summary output { font-size: 21px; font-weight: 700; color: var(--accent); }
+.stack { display: grid; gap: 8px; }
+.vector { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cell { padding: 8px 4px; border: 1px solid var(--line); border-radius: 5px; text-align: center; font: 600 clamp(11px, 3vw, 15px) ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.vector-result .cell { background: var(--soft); border-color: var(--accent); color: var(--accent); }
+.flow { min-height: 110px; display: grid; align-content: center; gap: 8px; }
+.step { min-height: 20px; text-align: center; font-size: 14px; color: var(--muted); }
+progress { width: 100%; height: 8px; accent-color: var(--accent); }
+.note { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+@media(max-width: 450px) { main { padding: 12px; } .card { padding: 9px; } .chips { gap: 4px; } .chips button { padding: 6px; } }
