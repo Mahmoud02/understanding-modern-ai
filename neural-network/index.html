@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive Neuron | Understanding Modern AI</title>
+  <style>
+:root {
+    color-scheme:light dark;
+    --panel:#f5f7fa;
+    --surface:#fff;
+    --text:#1f2937;
+    --muted:#526174;
+    --line:#cbd5e1;
+    --accent:#2563eb;
+    --soft:#e6efff
+}
+@media(prefers-color-scheme:dark) {
+    :root {
+        --panel:#151b26;
+        --surface:#202938;
+        --text:#e8edf5;
+        --muted:#a8b4c5;
+        --line:#465368;
+        --accent:#8ab4ff;
+        --soft:#233d65
+    }
+}
+* {
+    box-sizing:border-box
+}
+body {
+    margin:0;
+    padding:8px;
+    font:15px/1.45 system-ui,sans-serif;
+    color:var(--text);
+    background:transparent
+}
+.demo {
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:18px;
+    max-width:720px;
+    margin:auto
+}
+h2 {
+    font-size:18px;
+    margin:0 0 4px;
+    font-weight:700
+}
+p {
+    margin:0 0 14px;
+    color:var(--muted)
+}
+.grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px
+}
+.node {
+    min-width:0;
+    border:1px solid var(--line);
+    background:var(--surface);
+    border-radius:8px;
+    padding:12px
+}
+.label {
+    font-weight:600;
+    font-size:14px
+}
+.row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:4px;
+    margin-top:9px
+}
+output,.number {
+    font:600 15px ui-monospace,SFMono-Regular,Consolas,monospace;
+    font-variant-numeric:tabular-nums
+}
+.value {
+    color:var(--accent)
+}
+input[type=range] {
+    width:100%;
+    accent-color:var(--accent);
+    margin:9px 0;
+    cursor:pointer
+}
+.contrib {
+    border-top:1px solid var(--line);
+    padding-top:8px;
+    font-size:13px;
+    color:var(--muted)
+}
+.arrow {
+    text-align:center;
+    color:var(--accent);
+    font-size:21px;
+    line-height:22px
+}
+.calc {
+    border:1px solid var(--line);
+    background:var(--surface);
+    border-radius:8px;
+    padding:10px;
+    text-align:center
+}
+.calc small {
+    display:block;
+    color:var(--muted);
+    margin-bottom:3px
+}
+.formula {
+    font:600 14px ui-monospace,SFMono-Regular,Consolas,monospace;
+    min-height:20px
+}
+.result {
+    padding:10px;
+    border:1px solid var(--accent);
+    background:var(--soft);
+    border-radius:8px;
+    text-align:center
+}
+.result output {
+    font-size:26px;
+    color:var(--accent)
+}
+.result small {
+    display:block;
+    color:var(--muted);
+    font-size:13px
+}
+.actions {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:13px
+}
+button {
+    font:600 13px system-ui,sans-serif;
+    color:var(--text);
+    border:1px solid var(--line);
+    background:var(--surface);
+    padding:8px 10px;
+    border-radius:6px;
+    cursor:pointer
+}
+button:hover,button:focus-visible {
+    border-color:var(--accent)
+}
+@media(max-width:400px) {
+    .demo {
+        padding:12px
+    }
+    .node {
+        padding:8px
+    }
+    .formula {
+        font-size:12px
+    }
+    .label {
+        font-size:13px
+    }
+}
+  </style>
+</head>
+<body>
+<section class="demo" aria-labelledby="title">
+<h2 id="title">Try it: Change the weights</h2>
+<p>Inputs and bias stay fixed. Move either slider to see the neuron's output change.</p>
+<div class="grid">
+<div class="node">
+<div class="label">Input x₁ = 2.00</div>
+<div class="row">
+<label for="w1">Weight w₁</label>
+<output id="v1" class="value" for="w1">0.50</output>
+</div>
+<input id="w1" type="range" min="-1" max="1" step="0.05" value="0.5">
+<div class="contrib">x₁ × w₁ = <span class="number" id="c1">1.00</span>
+</div>
+</div>
+<div class="node">
+<div class="label">Input x₂ = 3.00</div>
+<div class="row">
+<label for="w2">Weight w₂</label>
+<output id="v2" class="value" for="w2">0.25</output>
+</div>
+<input id="w2" type="range" min="-1" max="1" step="0.05" value="0.25">
+<div class="contrib">x₂ × w₂ = <span class="number" id="c2">0.75</span>
+</div>
+</div>
+</div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="calc">
+<small>Weighted sum + bias (−0.50)</small>
+<div class="formula" id="equation">1.00 + 0.75 − 0.50 = 1.25</div>
+</div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="result" aria-live="polite">
+<small>ReLU output = max(0, score)</small>
+<output id="result">1.25</output>
+</div>
+<div class="actions">
+<button type="button" id="example">Try w₂ = −0.50</button>
+<button type="button" id="reset">Reset weights</button>
+</div>
+</section>
+<script>
+(function () {
+  const get = id => document.getElementById(id);
+  const w1 = get('w1'), w2 = get('w2');
+  const format = value => (Math.abs(value) < 1e-9 ? 0 : value).toFixed(2);
+  const signed = value => value < 0 ? ' − ' + format(-value) : ' + ' + format(value);
+  function update() {
+    const a = Number(w1.value), b = Number(w2.value);
+    const c1 = 2 * a, c2 = 3 * b, bias = -0.5;
+    const score = c1 + c2 + bias;
+    get('v1').textContent = format(a);
+    get('v2').textContent = format(b);
+    get('c1').textContent = format(c1);
+    get('c2').textContent = format(c2);
+    get('equation').textContent = format(c1) + signed(c2) + signed(bias) + ' = ' + format(score);
+    get('result').textContent = format(Math.max(0, score));
+  }
+  w1.addEventListener('input', update);
+  w2.addEventListener('input', update);
+  get('example').addEventListener('click', () => { w1.value = '0.5'; w2.value = '-0.5'; update(); });
+  get('reset').addEventListener('click', () => { w1.value = '0.5'; w2.value = '0.25'; update(); });
+  update();
+}());
+</script>
+</body>
+</html>
