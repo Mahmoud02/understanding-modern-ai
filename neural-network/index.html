@@ -6,7 +6,7 @@
   <title>Interactive Neuron | Understanding Modern AI</title>
   <link rel="stylesheet" href="../visualizations.css">
   <style>
-    .network { display: grid; grid-template-columns: minmax(60px, 1fr) minmax(38px, 1fr) minmax(84px, 1.2fr) minmax(22px, .5fr) minmax(72px, 1fr); align-items: center; gap: 2px; margin: 12px 0 16px; }
+    .network { display: grid; grid-template-columns: 82px minmax(38px, 1fr) 114px minmax(22px, .5fr) 102px; align-items: center; gap: 2px; margin: 12px 0 16px; }
     .inputs { display: grid; gap: 14px; justify-items: center; }
     .circle { border-radius: 50%; aspect-ratio: 1; display: grid; place-content: center; text-align: center; border: 1.5px solid var(--line); background: var(--surface); line-height: 1.2; }
     .circle strong { font-size: 15px; }
@@ -15,13 +15,13 @@
     .neuron { width: min(114px, 100%); margin: auto; border-color: var(--accent); background: var(--soft); }
     .output { width: min(102px, 100%); margin: auto; border-color: var(--accent); color: var(--accent); }
     .output strong { font-size: 23px; }
-    .wires { height: 178px; position: relative; }
-    .wire { position: absolute; width: 100%; height: 25%; }
-    .wire.top { top: 25%; background: linear-gradient(to bottom right, transparent 48%, var(--accent) 48%, var(--accent) 52%, transparent 52%); }
-    .wire.bottom { top: 50%; background: linear-gradient(to top right, transparent 48%, var(--accent) 48%, var(--accent) 52%, transparent 52%); }
+    .wires { height: 96px; position: relative; }
+    .wire { position: absolute; inset-inline: -2px; height: 50%; background: var(--accent); }
+    .wire.top { top: 0; clip-path: polygon(0 0, 100% calc(100% - 2px), 100% 100%, 0 2px); }
+    .wire.bottom { top: 50%; clip-path: polygon(0 calc(100% - 2px), 100% 0, 100% 2px, 0 100%); }
     .wire-label { position: absolute; left: 18%; padding: 2px 5px; background: var(--panel); color: var(--accent); font: 600 12px ui-monospace, monospace; border-radius: 4px; }
-    .wire-label.top { top: 25%; }
-    .wire-label.bottom { bottom: 25%; }
+    .wire-label.top { top: 0; }
+    .wire-label.bottom { bottom: 0; }
     .output-arrow { text-align: center; color: var(--accent); font-size: 22px; }
     .output-arrow small { display: block; color: var(--muted); font-size: 10px; }
     .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -33,7 +33,7 @@
       .network { grid-template-columns: minmax(51px,1fr) minmax(27px,.7fr) minmax(72px,1.1fr) minmax(19px,.4fr) minmax(62px,1fr); }
       .input-circle { width: min(62px,100%); }
       .inputs { gap: 10px; }
-      .wires { height: 134px; }
+      .wires { height: 72px; }
       .circle strong { font-size: 13px; }
       .circle small { font-size: 10px; }
       .output strong { font-size: 17px; }
